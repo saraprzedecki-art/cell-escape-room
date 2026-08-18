@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operation: Save the Cell — Digital Escape Room</title>
+<style>
+:root{
+  --navy:#17324d; --teal:#2d728f; --mint:#dff4ee; --gold:#f0b429;
+  --pink:#f8dce7; --blue:#e4f0fb; --green:#dff2df; --orange:#fde8cc;
+  --red:#a52a2a; --ink:#17324d; --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#edf3f6;color:var(--ink);line-height:1.5}
+.wrap{max-width:1050px;margin:auto;padding:22px}
+.hero{background:linear-gradient(135deg,#17324d,#2d728f);color:white;padding:30px;border-radius:22px;text-align:center;box-shadow:0 5px 18px #0002}
+.hero h1{font-size:2.35rem;margin:0 0 8px}
+.hero p{max-width:800px;margin:8px auto;font-size:1.08rem}
+.progress{background:#d7e1e7;border-radius:20px;height:18px;margin:20px 0;overflow:hidden}
+.bar{height:100%;width:0;background:#2d728f;transition:.4s}
+.card{background:white;border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #0001}
+.card h2{margin-top:0}
+.mission{border-left:7px solid var(--gold)}
+.scenario{background:#f5f8fa;border-radius:12px;padding:14px}
+.question{background:#f8fafb;border-radius:12px;padding:16px;margin:14px 0}
+button{background:var(--teal);color:white;border:0;border-radius:9px;padding:10px 16px;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+button:hover{filter:brightness(.92)}
+input,select{padding:10px;border:2px solid #b8c7d1;border-radius:8px;font-size:1rem}
+.feedback{font-weight:bold;margin-top:9px}
+.success{color:#18794e}.error{color:#b42318}.hint{color:#7a5b00}
+.code{font-size:2rem;letter-spacing:9px;text-align:center;font-weight:bold;color:var(--teal)}
+.hidden{display:none}
+.drag-area{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.drag-card,.drop-zone{padding:12px;border:2px dashed #9eb1bc;border-radius:12px;background:#f5f8fa;min-width:160px;text-align:center;cursor:grab}
+.drop-zone{min-height:70px;background:#fff}
+.drop-zone.over{background:#e4f0fb;border-color:#2d728f}
+.selected{outline:4px solid #f0b429}
+.choice{display:block;width:100%;text-align:left;background:#f5f8fa;color:var(--ink);border:2px solid #d2dde3}
+.choice:hover{background:#e4f0fb}
+.choice.correct{background:#dff2df;border-color:#54a85a}
+.choice.wrong{background:#f8dce7;border-color:#c75a76}
+.sequence{display:flex;gap:10px;flex-wrap:wrap}
+.seqbtn{background:#f5f8fa;color:var(--ink);border:2px solid #c6d3da}
+.seqbtn.active{background:#e4f0fb;border-color:#2d728f}
+.lock{background:#fff7d6;border-left:7px solid #d9a400}
+.badge{display:inline-block;background:#17324d;color:white;border-radius:20px;padding:4px 10px;font-size:.85rem}
+footer{text-align:center;padding:20px;color:#5d707d}
+.teacher{background:#fff7d6;border-left:7px solid #d9a400}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px;border-bottom:1px solid #d6e0e5;text-align:left}
+@media(max-width:650px){.hero h1{font-size:1.8rem}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge">7TH GRADE SCIENCE • 30–45 MINUTES</div>
+    <h1>🧬 OPERATION: SAVE THE CELL!</h1>
+    <p><strong>Emergency!</strong> A mysterious malfunction has hit the cell. Organelles are failing, supplies are moving to the wrong places, and the cell is running out of time.</p>
+    <p>Your team must solve <strong>10 missions</strong>, collect the hidden clues, and uncover the final mystery before the cell shuts down.</p>
+  </section>
+
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p><strong>Mission progress:</strong> <span id="progressText">0 / 10</span></p>
+
+  <section class="card mission">
+    <h2>🚨 Mission 1 — The Control Center</h2>
+    <div class="scenario">The cell has stopped responding to instructions. Its activities are becoming disorganized.</div>
+    <p><strong>Which organelle is the cell's control center?</strong></p>
+    <div id="m1">
+      <button class="choice" onclick="mc(1,this,true)">A. Nucleus</button>
+      <button class="choice" onclick="mc(1,this,false)">B. Lysosome</button>
+      <button class="choice" onclick="mc(1,this,false)">C. Ribosome</button>
+      <button class="choice" onclick="mc(1,this,false)">D. Cell wall</button>
+    </div>
+    <div id="f1" class="feedback"></div>
+    <p>🔑 If correct, record clue digit <strong>6</strong>.</p>
+  </section>
+
+  <section class="card mission">
+    <h2>⚡ Mission 2 — Power Grid Panic</h2>
+    <div class="scenario">The cell has food molecules available, but it cannot produce enough usable energy for its activities.</div>
+    <p>Choose the best organelle and explain the job mentally before submitting.</p>
+    <select id="m2sel">
+      <option value="">Choose an organelle...</option>
+      <option>Nucleus</option><option>Mitochondria</option><option>Golgi apparatus</option><option>Vacuole</option>
+    </select>
+    <button onclick="selectCheck('m2sel','Mitochondria','f2')">Restore Power</button>
+    <div id="f2" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>3</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🧩 Mission 3 — Drag the Cell Team Into Place</h2>
+    <p>Drag each organelle card onto its matching job. On a touch device, tap an organelle and then tap its destination.</p>
+    <div class="drag-area" id="dragCards">
+      <div class="drag-card" draggable="true" data-key="ribosomes">Ribosomes</div>
+      <div class="drag-card" draggable="true" data-key="golgi">Golgi apparatus</div>
+      <div class="drag-card" draggable="true" data-key="membrane">Cell membrane</div>
+      <div class="drag-card" draggable="true" data-key="lysosome">Lysosome</div>
+    </div>
+    <div class="drag-area">
+      <div class="drop-zone" data-key="ribosomes">Makes proteins</div>
+      <div class="drop-zone" data-key="golgi">Packages/sorts materials</div>
+      <div class="drop-zone" data-key="membrane">Controls what enters/leaves</div>
+      <div class="drop-zone" data-key="lysosome">Breaks down waste</div>
+    </div>
+    <button onclick="checkDrag()">Check Matches</button>
+    <div id="f3" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>8</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>📨 Mission 4 — The Secret Message</h2>
+    <p>The cell received this scrambled message:</p>
+    <p class="code" style="font-size:1.5rem;letter-spacing:5px">R O S I B O M E S</p>
+    <p>Rearrange the letters mentally. What organelle is the message naming?</p>
+    <input id="m4" type="text" placeholder="Type organelle name">
+    <button onclick="textCheck('m4',['ribosomes'],'f4')">Decode</button>
+    <div id="f4" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>1</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🌱 Mission 5 — Plant Cell Emergency</h2>
+    <div class="scenario">A plant cell is exposed to bright sunlight. It needs to capture light energy to make food.</div>
+    <p>Which structure is most directly responsible?</p>
+    <button class="choice" onclick="mc(5,this,false)">A. Lysosome</button>
+    <button class="choice" onclick="mc(5,this,true)">B. Chloroplast</button>
+    <button class="choice" onclick="mc(5,this,false)">C. Ribosome</button>
+    <button class="choice" onclick="mc(5,this,false)">D. Nucleus</button>
+    <div id="f5" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>5</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🚪 Mission 6 — The Selective Security Gate</h2>
+    <p>The cell membrane is controlling movement. Decide whether each item should generally be allowed to move <strong>into</strong> the cell when the cell needs it.</p>
+    <div class="question">
+      <p>Water needed by the cell?</p>
+      <button onclick="binary(this,true,'b1')">YES</button><button onclick="binary(this,false,'b1')">NO</button>
+      <div id="b1" class="feedback"></div>
+    </div>
+    <div class="question">
+      <p>A useful nutrient the cell needs?</p>
+      <button onclick="binary(this,true,'b2')">YES</button><button onclick="binary(this,false,'b2')">NO</button>
+      <div id="b2" class="feedback"></div>
+    </div>
+    <div class="question">
+      <p>Harmful material that the cell does not need?</p>
+      <button onclick="binary(this,false,'b3')">YES</button><button onclick="binary(this,true,'b3')">NO</button>
+      <div id="b3" class="feedback"></div>
+    </div>
+    <button onclick="mission6()">Check Security Log</button>
+    <div id="f6" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>2</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🛠️ Mission 7 — Follow the Protein</h2>
+    <div class="scenario">A protein is being made and needs to be processed and sent where it belongs. Put the structures in the best sequence.</div>
+    <p>Click the organs in order. Start with the structure that makes the protein.</p>
+    <div class="sequence">
+      <button class="seqbtn" data-n="ribosome" onclick="seq(this,'ribosome')">Ribosome</button>
+      <button class="seqbtn" data-n="rough ER" onclick="seq(this,'rough ER')">Rough ER</button>
+      <button class="seqbtn" data-n="golgi" onclick="seq(this,'golgi')">Golgi apparatus</button>
+      <button class="seqbtn" data-n="membrane" onclick="seq(this,'membrane')">Cell membrane</button>
+    </div>
+    <p id="sequenceOut"><strong>Your sequence:</strong> —</p>
+    <button onclick="checkSeq()">Check Route</button>
+    <div id="f7" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>9</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>♻️ Mission 8 — Waste Management</h2>
+    <div class="scenario">The cell is full of damaged parts and waste. A cleanup crew is needed.</div>
+    <p>Which organelle acts like a recycling/cleanup center?</p>
+    <input id="m8" type="text" placeholder="Type organelle name">
+    <button onclick="textCheck('m8',['lysosome','lysosomes'],'f8')">Send Cleanup Crew</button>
+    <div id="f8" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>7</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🧠 Mission 9 — The Organelle Emergency Room</h2>
+    <p>Three problems have occurred. Choose the organelle most directly connected to each problem.</p>
+    <div class="question">
+      <strong>Problem A:</strong> Proteins are not being packaged for delivery.<br>
+      <select id="e1"><option value="">Choose...</option><option>Golgi apparatus</option><option>Mitochondria</option><option>Chloroplast</option></select>
+    </div>
+    <div class="question">
+      <strong>Problem B:</strong> The cell cannot control which substances cross its boundary.<br>
+      <select id="e2"><option value="">Choose...</option><option>Cell membrane</option><option>Nucleus</option><option>Ribosome</option></select>
+    </div>
+    <div class="question">
+      <strong>Problem C:</strong> The cell cannot make proteins.<br>
+      <select id="e3"><option value="">Choose...</option><option>Vacuole</option><option>Ribosomes</option><option>Cell wall</option></select>
+    </div>
+    <button onclick="emergencyCheck()">Stabilize Cell</button>
+    <div id="f9" class="feedback"></div>
+    <p>🔑 Clue digit: <strong>4</strong></p>
+  </section>
+
+  <section class="card mission">
+    <h2>🔍 Mission 10 — The Final Mystery</h2>
+    <div class="scenario">
+      <p>The cell is almost restored. One message remains:</p>
+      <p><em>“I am not the boss, but I help make the workers. I am not the post office, but I help send the product. I am not the power plant, but I need energy to do my job. Who am I?”</em></p>
+    </div>
+    <p>Which organelle is the best answer?</p>
+    <button class="choice" onclick="mc(10,this,false)">A. Nucleus</button>
+    <button class="choice" onclick="mc(10,this,true)">B. Ribosome</button>
+    <button class="choice" onclick="mc(10,this,false)">C. Cell membrane</button>
+    <button class="choice" onclick="mc(10,this,false)">D. Lysosome</button>
+    <div id="f10" class="feedback"></div>
+    <p>🔑 Final clue digit: <strong>6</strong></p>
+  </section>
+
+  <section id="finalCard" class="card lock hidden">
+    <h2>🔐 FINAL LOCK — Save the Cell!</h2>
+    <p>You collected the clue digits from all ten missions. Enter them in mission order:</p>
+    <p class="code">6 • 3 • 8 • 1 • 5 • 2 • 9 • 7 • 4 • 6</p>
+    <input id="finalCode" type="text" maxlength="10" placeholder="10-digit code">
+    <button onclick="finalUnlock()">RESTORE CELL</button>
+    <div id="finalFeedback" class="feedback"></div>
+  </section>
+
+  <section id="victory" class="card hidden" style="background:#dff2df">
+    <h2>🎉 CELL RESTORED!</h2>
+    <p><strong>You solved the mystery!</strong> The organelles were not random parts—they were a team. The cell survives because each organelle has a specialized job and those jobs work together.</p>
+    <h3>🕵️ Final Mystery Reveal</h3>
+    <p>The hidden saboteur was <strong>“broken communication”</strong>: when one organelle's function fails, other cell processes can be affected too. Your team restored the cell by identifying functions and tracing how organelles depend on one another.</p>
+    <p><strong>Challenge question:</strong> If the mitochondria stopped producing usable energy, why might several other organelles eventually have trouble doing their jobs?</p>
+  </section>
+
+  <section class="card teacher">
+    <details>
+      <summary><strong>👩‍🏫 Teacher Key + Suggested Timing</strong></summary>
+      <table>
+        <tr><th>Mission</th><th>Answer</th><th>Suggested time</th></tr>
+        <tr><td>1</td><td>Nucleus</td><td>2–3 min</td></tr>
+        <tr><td>2</td><td>Mitochondria</td><td>2–3 min</td></tr>
+        <tr><td>3</td><td>Drag matches</td><td>4–5 min</td></tr>
+        <tr><td>4</td><td>Ribosomes</td><td>2 min</td></tr>
+        <tr><td>5</td><td>Chloroplast</td><td>2–3 min</td></tr>
+        <tr><td>6</td><td>YES, YES, NO</td><td>3–4 min</td></tr>
+        <tr><td>7</td><td>Ribosome → Rough ER → Golgi → Cell membrane</td><td>4–5 min</td></tr>
+        <tr><td>8</td><td>Lysosome</td><td>2 min</td></tr>
+        <tr><td>9</td><td>Golgi, Cell membrane, Ribosomes</td><td>3–4 min</td></tr>
+        <tr><td>10</td><td>Ribosome</td><td>2 min</td></tr>
+      </table>
+      <p><strong>Final code:</strong> 6381529746</p>
+      <p><strong>Recommended setup:</strong> Students work in pairs or teams of 2–3. Give each team paper for recording clue digits. Encourage them to explain their reasoning before entering an answer.</p>
+      <p><strong>Fast finisher:</strong> Have students draw a “dependency chain” showing at least four organelles working together to complete one cell job.</p>
+    </details>
+  </section>
+
+  <footer>Operation: Save the Cell • 7th Grade Science • Organelle Functions</footer>
+</div>
+
+<script>
+let completed = new Set();
+function updateProgress(){
+  const n=completed.size;
+  document.getElementById('progressText').textContent=n+' / 10';
+  document.getElementById('bar').style.width=(n*10)+'%';
+  if(n===10) document.getElementById('finalCard').classList.remove('hidden');
+}
+function complete(n){
+  completed.add(n); updateProgress();
+}
+function mc(n,btn,correct){
+  const box=btn.parentElement;
+  box.querySelectorAll('.choice').forEach(b=>b.classList.remove('correct','wrong'));
+  const fb=document.getElementById('f'+n);
+  if(correct){
+    btn.classList.add('correct');
+    fb.textContent='✅ Correct! Mission unlocked.';
+    fb.className='feedback success';
+    complete(n);
+  }else{
+    btn.classList.add('wrong');
+    fb.textContent='❌ Not yet. Think about the organelle’s function.';
+    fb.className='feedback error';
+  }
+}
+function selectCheck(id,answer,fid){
+  const val=document.getElementById(id).value, fb=document.getElementById(fid);
+  if(val===answer){fb.textContent='✅ Correct! Power restored.';fb.className='feedback success';complete(2);}
+  else{fb.textContent='❌ Check the job description again.';fb.className='feedback error';}
+}
+function textCheck(id,answers,fid){
+  const val=document.getElementById(id).value.trim().toLowerCase().replace(/\s+/g,' ');
+  const fb=document.getElementById(fid);
+  if(answers.includes(val)){fb.textContent='✅ Correct! Message decoded.';fb.className='feedback success';complete(Number(fid.slice(1)));}
+  else{fb.textContent='❌ Try again. Focus on the function.';fb.className='feedback error';}
+}
+let selectedDrag=null;
+document.querySelectorAll('.drag-card').forEach(card=>{
+  card.addEventListener('dragstart',e=>{selectedDrag=card;e.dataTransfer.setData('text/plain',card.dataset.key)});
+  card.addEventListener('click',()=>{document.querySelectorAll('.drag-card').forEach(x=>x.classList.remove('selected'));selectedDrag=card;card.classList.add('selected')});
+});
+document.querySelectorAll('.drop-zone').forEach(zone=>{
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const key=e.dataTransfer.getData('text/plain');zone.dataset.placed=key;zone.innerHTML='<strong>'+key+'</strong><br>'+zone.textContent.replace(key,'')});
+  zone.addEventListener('click',()=>{if(selectedDrag){zone.dataset.placed=selectedDrag.dataset.key;zone.innerHTML='<strong>'+selectedDrag.dataset.key+'</strong><br>'+zone.textContent.replace(selectedDrag.dataset.key,'');selectedDrag.classList.remove('selected');selectedDrag=null;}});
+});
+function checkDrag(){
+  let ok=true;
+  document.querySelectorAll('.drop-zone').forEach(z=>{if(z.dataset.placed!==z.dataset.key)ok=false});
+  const fb=document.getElementById('f3');
+  if(ok){fb.textContent='✅ Perfect! The cell team is matched.';fb.className='feedback success';complete(3);}
+  else{fb.textContent='❌ One or more matches are incorrect. Try moving the cards.';fb.className='feedback error';}
+}
+let b={};
+function binary(btn,correct,id){
+  b[id]=correct; const fb=document.getElementById(id);
+  fb.textContent=correct?'✓ Correct':'✗ Think about what the cell needs';
+  fb.className='feedback '+(correct?'success':'error');
+}
+function mission6(){
+  const fb=document.getElementById('f6');
+  if(b.b1===true&&b.b2===true&&b.b3===true){fb.textContent='✅ Security log verified!';fb.className='feedback success';complete(6);}
+  else{fb.textContent='❌ Review the three security decisions.';fb.className='feedback error';}
+}
+let seqArr=[];
+function seq(btn,val){
+  if(seqArr.length<4){seqArr.push(val);btn.classList.add('active');document.getElementById('sequenceOut').innerHTML='<strong>Your sequence:</strong> '+seqArr.join(' → ');}
+}
+function checkSeq(){
+  const good=['ribosome','rough ER','golgi','membrane'];
+  const fb=document.getElementById('f7');
+  if(JSON.stringify(seqArr)===JSON.stringify(good)){fb.textContent='✅ Route confirmed! Protein delivery successful.';fb.className='feedback success';complete(7);}
+  else{fb.textContent='❌ The route is out of order. Reset and try again.';fb.className='feedback error';seqArr=[];document.querySelectorAll('.seqbtn').forEach(x=>x.classList.remove('active'));document.getElementById('sequenceOut').innerHTML='<strong>Your sequence:</strong> —';}
+}
+function emergencyCheck(){
+  const good=document.getElementById('e1').value==='Golgi apparatus'&&document.getElementById('e2').value==='Cell membrane'&&document.getElementById('e3').value==='Ribosomes';
+  const fb=document.getElementById('f9');
+  if(good){fb.textContent='✅ All three emergencies stabilized!';fb.className='feedback success';complete(9);}
+  else{fb.textContent='❌ At least one diagnosis is incorrect.';fb.className='feedback error';}
+}
+function finalUnlock(){
+  const code=document.getElementById('finalCode').value.trim();
+  const fb=document.getElementById('finalFeedback');
+  if(code==='6381529746'){
+    fb.textContent='🎉 ACCESS GRANTED! The cell is saved!';
+    fb.className='feedback success';
+    document.getElementById('victory').classList.remove('hidden');
+    document.getElementById('victory').scrollIntoView({behavior:'smooth'});
+  }else{
+    fb.textContent='🔒 LOCKED. Check that you copied all ten clue digits in order.';
+    fb.className='feedback error';
+  }
+}
+</script>
+</body>
+</html>
